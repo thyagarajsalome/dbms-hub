@@ -1,0 +1,2306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DBMS Learning Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #111118;
+  --surface2: #1a1a26;
+  --border: #2a2a40;
+  --accent: #6ee7b7;
+  --accent2: #818cf8;
+  --accent3: #f472b6;
+  --accent4: #fbbf24;
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --font-display: 'Syne', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+  --font-body: 'Lora', serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ── SIDEBAR ── */
+#sidebar {
+  position: fixed; left: 0; top: 0; height: 100vh; width: 260px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow-y: auto; z-index: 100;
+  padding: 24px 0;
+  transition: transform .3s ease;
+}
+
+.sidebar-logo {
+  padding: 0 20px 20px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.sidebar-logo .logo-text {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.sidebar-logo .logo-sub {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  color: var(--muted);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+
+.nav-section { margin-bottom: 8px; }
+.nav-section-title {
+  font-family: var(--font-mono);
+  font-size: .65rem;
+  color: var(--muted);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: 6px 20px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 20px;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--muted);
+  border-left: 3px solid transparent;
+  transition: all .2s;
+}
+.nav-item:hover { color: var(--text); background: var(--surface2); }
+.nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(110,231,183,.06); }
+.nav-item .nav-icon { font-size: 1rem; min-width: 20px; text-align: center; }
+.nav-badge {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: .6rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--surface2);
+  color: var(--muted);
+}
+.nav-badge.new { background: rgba(110,231,183,.15); color: var(--accent); }
+
+/* ── MAIN CONTENT ── */
+#main {
+  margin-left: 260px;
+  min-height: 100vh;
+}
+
+/* ── HERO ── */
+.hero {
+  position: relative;
+  padding: 80px 60px 60px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: .3;
+}
+.hero-glow {
+  position: absolute;
+  width: 600px; height: 400px;
+  background: radial-gradient(ellipse, rgba(110,231,183,.12) 0%, transparent 70%);
+  top: -100px; right: -100px;
+  pointer-events: none;
+}
+.hero-content { position: relative; }
+.hero-eyebrow {
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  color: var(--accent);
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 4vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 20px;
+}
+.hero h1 span { color: var(--accent); }
+.hero-desc {
+  font-size: 1.05rem;
+  color: #94a3b8;
+  max-width: 600px;
+  margin-bottom: 32px;
+}
+.hero-stats {
+  display: flex; gap: 40px; flex-wrap: wrap;
+}
+.hero-stat { text-align: center; }
+.hero-stat .val {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+.hero-stat .label {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+
+/* ── SECTION ── */
+.section {
+  display: none;
+  padding: 48px 60px;
+  animation: fadeIn .4s ease;
+}
+.section.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+.section-header { margin-bottom: 36px; }
+.section-tag {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  color: var(--accent2);
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+.section-desc { color: #94a3b8; font-size: .95rem; max-width: 700px; }
+
+/* ── CARDS ── */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; margin-bottom: 40px; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  transition: border-color .2s, transform .2s;
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  opacity: 0;
+  transition: opacity .2s;
+}
+.card:hover { border-color: var(--accent2); transform: translateY(-2px); }
+.card:hover::before { opacity: 1; }
+.card-icon { font-size: 2rem; margin-bottom: 12px; }
+.card-title {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--text);
+}
+.card-body { font-size: .875rem; color: #94a3b8; line-height: 1.6; }
+
+/* ── RULE OF THUMB ── */
+.rule-box {
+  background: linear-gradient(135deg, rgba(129,140,248,.08), rgba(110,231,183,.05));
+  border: 1px solid rgba(129,140,248,.3);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin: 20px 0;
+  display: flex; gap: 16px; align-items: flex-start;
+}
+.rule-icon { font-size: 1.4rem; flex-shrink: 0; margin-top: 2px; }
+.rule-title { font-family: var(--font-display); font-weight: 700; font-size: .95rem; color: var(--accent2); margin-bottom: 4px; }
+.rule-text { font-size: .875rem; color: #94a3b8; line-height: 1.6; }
+
+/* ── CODE BLOCK ── */
+.code-block {
+  background: #0d1117;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 20px 0;
+}
+.code-header {
+  background: var(--surface2);
+  padding: 10px 16px;
+  display: flex; align-items: center; gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.code-dots { display: flex; gap: 6px; }
+.code-dot { width: 10px; height: 10px; border-radius: 50%; }
+.code-dot:nth-child(1) { background: #ff5f57; }
+.code-dot:nth-child(2) { background: #febc2e; }
+.code-dot:nth-child(3) { background: #28c840; }
+.code-lang {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  color: var(--muted);
+  margin-left: auto;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.code-body {
+  padding: 20px;
+  font-family: var(--font-mono);
+  font-size: .8rem;
+  line-height: 1.7;
+  overflow-x: auto;
+  color: #e2e8f0;
+}
+.kw { color: #c792ea; }
+.str { color: #c3e88d; }
+.cm { color: #546e7a; font-style: italic; }
+.fn { color: #82aaff; }
+.num { color: #f78c6c; }
+.op { color: #89ddff; }
+
+/* ── INTERACTIVE TABLE ── */
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 20px 0;
+}
+.table-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.table-title { font-family: var(--font-display); font-weight: 700; font-size: .95rem; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  background: var(--surface2);
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+td {
+  padding: 12px 16px;
+  font-size: .875rem;
+  border-bottom: 1px solid rgba(42,42,64,.5);
+  vertical-align: top;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(110,231,183,.03); }
+.pk { color: var(--accent4); font-family: var(--font-mono); font-size: .8rem; font-weight: 500; }
+.fk { color: var(--accent3); font-family: var(--font-mono); font-size: .8rem; font-weight: 500; }
+
+/* ── BADGE ── */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  font-weight: 500;
+  letter-spacing: .05em;
+}
+.badge-green { background: rgba(110,231,183,.12); color: var(--accent); border: 1px solid rgba(110,231,183,.25); }
+.badge-blue { background: rgba(129,140,248,.12); color: var(--accent2); border: 1px solid rgba(129,140,248,.25); }
+.badge-pink { background: rgba(244,114,182,.12); color: var(--accent3); border: 1px solid rgba(244,114,182,.25); }
+.badge-yellow { background: rgba(251,191,36,.12); color: var(--accent4); border: 1px solid rgba(251,191,36,.25); }
+
+/* ── INTERACTIVE SQL PLAYGROUND ── */
+#sql-playground {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 24px 0;
+}
+.sql-editor-area {
+  display: grid; grid-template-columns: 1fr 1fr;
+}
+.sql-pane { padding: 20px; }
+.sql-pane:first-child { border-right: 1px solid var(--border); }
+.sql-label {
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  margin-bottom: 10px;
+}
+#sql-input {
+  width: 100%;
+  background: #0d1117;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: .82rem;
+  line-height: 1.7;
+  resize: vertical;
+  min-height: 120px;
+  outline: none;
+}
+#sql-input:focus { border-color: var(--accent2); }
+.sql-toolbar {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  display: flex; gap: 10px; align-items: center;
+}
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-family: var(--font-display);
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all .2s;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #0a0a0f;
+}
+.btn-primary:hover { background: #5dd4a3; transform: translateY(-1px); }
+.btn-outline {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-outline:hover { border-color: var(--accent2); color: var(--accent2); }
+#sql-result {
+  background: #0d1117;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  font-family: var(--font-mono);
+  font-size: .8rem;
+  line-height: 1.7;
+  min-height: 120px;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+.result-success { color: var(--accent); }
+.result-error { color: var(--accent3); }
+
+/* ── ER DIAGRAM ── */
+#er-canvas {
+  width: 100%;
+  height: 420px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+}
+#er-canvas svg { width: 100%; height: 100%; }
+
+/* ── NORMALIZATION STEPPER ── */
+.stepper {
+  display: flex;
+  gap: 0;
+  margin: 24px 0;
+  position: relative;
+}
+.step-btn {
+  flex: 1;
+  padding: 12px 8px;
+  text-align: center;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  border-right: none;
+  font-family: var(--font-display);
+  font-size: .8rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--surface);
+  transition: all .2s;
+}
+.step-btn:first-child { border-radius: 8px 0 0 8px; }
+.step-btn:last-child { border-radius: 0 8px 8px 0; border-right: 1px solid var(--border); }
+.step-btn.active { background: var(--accent); color: #0a0a0f; border-color: var(--accent); }
+.step-btn:hover:not(.active) { border-color: var(--accent2); color: var(--accent2); }
+.norm-content { display: none; }
+.norm-content.active { display: block; animation: fadeIn .3s ease; }
+
+/* ── ACID CARDS ── */
+.acid-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin: 24px 0;
+}
+.acid-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all .25s;
+}
+.acid-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity .25s;
+}
+.acid-card:nth-child(1)::after { background: radial-gradient(circle at top left, rgba(110,231,183,.08), transparent 70%); }
+.acid-card:nth-child(2)::after { background: radial-gradient(circle at top left, rgba(129,140,248,.08), transparent 70%); }
+.acid-card:nth-child(3)::after { background: radial-gradient(circle at top left, rgba(244,114,182,.08), transparent 70%); }
+.acid-card:nth-child(4)::after { background: radial-gradient(circle at top left, rgba(251,191,36,.08), transparent 70%); }
+.acid-card:hover { transform: scale(1.02); }
+.acid-card:hover::after { opacity: 1; }
+.acid-letter {
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.acid-card:nth-child(1) .acid-letter { color: var(--accent); }
+.acid-card:nth-child(2) .acid-letter { color: var(--accent2); }
+.acid-card:nth-child(3) .acid-letter { color: var(--accent3); }
+.acid-card:nth-child(4) .acid-letter { color: var(--accent4); }
+.acid-name { font-family: var(--font-display); font-weight: 700; font-size: 1rem; margin-bottom: 8px; }
+.acid-def { font-size: .85rem; color: #94a3b8; line-height: 1.6; }
+.acid-example {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: rgba(255,255,255,.03);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: .75rem;
+  color: var(--muted);
+  line-height: 1.6;
+  display: none;
+}
+.acid-card.expanded .acid-example { display: block; }
+.acid-toggle {
+  position: absolute;
+  top: 16px; right: 16px;
+  font-size: 1.2rem;
+  color: var(--muted);
+  transition: transform .2s;
+}
+.acid-card.expanded .acid-toggle { transform: rotate(45deg); }
+
+/* ── INDEX VISUALIZER ── */
+.index-viz {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin: 24px 0;
+}
+.index-title { font-family: var(--font-display); font-weight: 700; margin-bottom: 16px; }
+.index-search-row { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; }
+.search-input {
+  flex: 1; padding: 10px 14px;
+  background: #0d1117;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: .85rem;
+  outline: none;
+}
+.search-input:focus { border-color: var(--accent2); }
+.toggle-index { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.toggle-label { font-family: var(--font-mono); font-size: .75rem; color: var(--muted); }
+.toggle-switch {
+  width: 40px; height: 22px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  position: relative;
+  transition: background .2s;
+  cursor: pointer;
+}
+.toggle-switch.on { background: var(--accent); border-color: var(--accent); }
+.toggle-knob {
+  position: absolute;
+  width: 16px; height: 16px;
+  background: white;
+  border-radius: 50%;
+  top: 2px; left: 2px;
+  transition: left .2s;
+}
+.toggle-switch.on .toggle-knob { left: 20px; }
+.scan-viz { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 12px; }
+.scan-cell {
+  width: 42px; height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  color: var(--muted);
+  background: var(--surface2);
+  transition: all .2s;
+  cursor: default;
+}
+.scan-cell.scanning { border-color: var(--accent4); color: var(--accent4); background: rgba(251,191,36,.08); }
+.scan-cell.found { border-color: var(--accent); color: var(--accent); background: rgba(110,231,183,.12); }
+.scan-cell.skipped { border-color: transparent; opacity: .3; }
+.index-stats {
+  margin-top: 16px;
+  display: flex; gap: 20px;
+  font-family: var(--font-mono);
+  font-size: .78rem;
+}
+.stat-item { display: flex; flex-direction: column; gap: 2px; }
+.stat-val { color: var(--accent); font-weight: 500; font-size: .95rem; }
+.stat-label { color: var(--muted); }
+
+/* ── JOINS VIZ ── */
+.joins-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin: 24px 0;
+}
+.join-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  cursor: pointer;
+  transition: border-color .2s;
+}
+.join-card:hover, .join-card.active { border-color: var(--accent2); }
+.join-name { font-family: var(--font-display); font-weight: 700; margin-bottom: 8px; }
+.join-venn { display: flex; justify-content: center; margin: 14px 0; }
+.venn-svg { width: 100px; height: 60px; }
+.join-desc { font-size: .82rem; color: #94a3b8; }
+.join-result {
+  margin-top: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  display: none;
+}
+.join-result.active { display: block; animation: fadeIn .3s ease; }
+.join-result-header {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: .9rem;
+}
+
+/* ── CONCURRENCY ── */
+.txn-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 24px 0;
+}
+.txn-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.txn-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-display); font-weight: 700; font-size: .9rem;
+}
+.txn-dot { width: 10px; height: 10px; border-radius: 50%; }
+.txn-log {
+  padding: 14px;
+  font-family: var(--font-mono);
+  font-size: .78rem;
+  line-height: 1.9;
+  min-height: 160px;
+}
+.log-read { color: #82aaff; }
+.log-write { color: var(--accent); }
+.log-commit { color: var(--accent4); font-weight: 500; }
+.log-rollback { color: var(--accent3); font-weight: 500; }
+.log-wait { color: var(--muted); }
+
+/* ── PROGRESS TRACKER ── */
+.progress-section {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-bottom: 32px;
+}
+.progress-title { font-family: var(--font-display); font-weight: 700; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+.progress-bar-track {
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  border-radius: 4px;
+  transition: width .5s ease;
+}
+.topic-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.topic-pill {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all .2s;
+}
+.topic-pill.done { background: rgba(110,231,183,.1); border-color: var(--accent); color: var(--accent); }
+
+/* ── B-TREE VIZ ── */
+.btree-container {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  overflow-x: auto;
+  margin: 24px 0;
+}
+.btree-svg { display: block; margin: 0 auto; }
+
+/* ── ISOLATION LEVELS TABLE ── */
+.isolation-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: .85rem;
+}
+.isolation-table th {
+  background: var(--surface2);
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--muted);
+  padding: 12px 16px;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+.isolation-table td {
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  text-align: center;
+}
+.iso-yes { color: var(--accent3); font-family: var(--font-mono); font-weight: 500; }
+.iso-no { color: var(--accent); font-family: var(--font-mono); font-weight: 500; }
+.iso-name { font-family: var(--font-display); font-weight: 700; text-align: left !important; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  #sidebar { transform: translateX(-100%); }
+  #main { margin-left: 0; }
+  .hero { padding: 40px 24px 32px; }
+  .section { padding: 32px 24px; }
+  .acid-grid, .joins-grid, .txn-grid { grid-template-columns: 1fr; }
+  .sql-editor-area { grid-template-columns: 1fr; }
+}
+
+/* ── HIGHLIGHT ── */
+.highlight-box {
+  background: linear-gradient(135deg, rgba(251,191,36,.06), rgba(244,114,182,.04));
+  border: 1px solid rgba(251,191,36,.25);
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin: 16px 0;
+  font-size: .875rem;
+  line-height: 1.7;
+}
+.highlight-box strong { color: var(--accent4); }
+
+/* ── REAL WORLD TAG ── */
+.real-world {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 12px;
+  background: rgba(244,114,182,.08);
+  border: 1px solid rgba(244,114,182,.2);
+  border-radius: 20px;
+  font-family: var(--font-mono);
+  font-size: .7rem;
+  color: var(--accent3);
+  margin-bottom: 12px;
+}
+
+/* ── TOOLTIP ── */
+[data-tip] {
+  position: relative;
+  cursor: help;
+  border-bottom: 1px dashed var(--muted);
+}
+[data-tip]:hover::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  color: var(--text);
+  white-space: nowrap;
+  z-index: 999;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-text">DBMS.hub</div>
+    <div class="logo-sub">Learn Database Systems</div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Start Here</div>
+    <div class="nav-item active" onclick="showSection('home')">
+      <span class="nav-icon">🏠</span> Overview
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Foundations</div>
+    <div class="nav-item" onclick="showSection('intro')">
+      <span class="nav-icon">📖</span> What is DBMS?
+    </div>
+    <div class="nav-item" onclick="showSection('er')">
+      <span class="nav-icon">🔗</span> ER Diagrams
+    </div>
+    <div class="nav-item" onclick="showSection('relational')">
+      <span class="nav-icon">🗃️</span> Relational Model
+    </div>
+    <div class="nav-item" onclick="showSection('sql')">
+      <span class="nav-icon">💻</span> SQL Basics
+      <span class="nav-badge new">TRY</span>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Core Concepts</div>
+    <div class="nav-item" onclick="showSection('normalization')">
+      <span class="nav-icon">📐</span> Normalization
+    </div>
+    <div class="nav-item" onclick="showSection('joins')">
+      <span class="nav-icon">🔀</span> Joins
+    </div>
+    <div class="nav-item" onclick="showSection('indexes')">
+      <span class="nav-icon">⚡</span> Indexes
+    </div>
+    <div class="nav-item" onclick="showSection('transactions')">
+      <span class="nav-icon">🔒</span> Transactions & ACID
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-section-title">Advanced</div>
+    <div class="nav-item" onclick="showSection('concurrency')">
+      <span class="nav-icon">⚙️</span> Concurrency Control
+    </div>
+    <div class="nav-item" onclick="showSection('storage')">
+      <span class="nav-icon">💾</span> Storage & B-Trees
+    </div>
+    <div class="nav-item" onclick="showSection('nosql')">
+      <span class="nav-icon">🌐</span> NoSQL & NewSQL
+    </div>
+    <div class="nav-item" onclick="showSection('query')">
+      <span class="nav-icon">🔍</span> Query Optimization
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main id="main">
+
+<!-- HOME SECTION -->
+<div id="section-home" class="section active">
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-content">
+      <div class="hero-eyebrow">// Complete Reference Guide</div>
+      <h1>Master<br><span>Database Systems</span></h1>
+      <p class="hero-desc">From ER diagrams to B-trees, from SQL basics to distributed transactions — every concept visualized, explained, and applied to real-world systems.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="val">12</div><div class="label">Topics</div></div>
+        <div class="hero-stat"><div class="val">40+</div><div class="label">Visuals</div></div>
+        <div class="hero-stat"><div class="val">Live</div><div class="label">SQL REPL</div></div>
+        <div class="hero-stat"><div class="val">∞</div><div class="label">Examples</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding:48px 60px;">
+    <div class="progress-section">
+      <div class="progress-title">
+        <span>Your Learning Progress</span>
+        <span style="font-family:var(--font-mono);font-size:.75rem;color:var(--muted);" id="progress-pct">0% complete</span>
+      </div>
+      <div class="progress-bar-track"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+      <div class="topic-pills" id="topic-pills">
+        <div class="topic-pill" onclick="markDone(this,'What is DBMS')">What is DBMS</div>
+        <div class="topic-pill" onclick="markDone(this,'ER Diagrams')">ER Diagrams</div>
+        <div class="topic-pill" onclick="markDone(this,'Relational Model')">Relational Model</div>
+        <div class="topic-pill" onclick="markDone(this,'SQL Basics')">SQL Basics</div>
+        <div class="topic-pill" onclick="markDone(this,'Normalization')">Normalization</div>
+        <div class="topic-pill" onclick="markDone(this,'Joins')">Joins</div>
+        <div class="topic-pill" onclick="markDone(this,'Indexes')">Indexes</div>
+        <div class="topic-pill" onclick="markDone(this,'Transactions')">Transactions</div>
+        <div class="topic-pill" onclick="markDone(this,'Concurrency')">Concurrency</div>
+        <div class="topic-pill" onclick="markDone(this,'Storage')">Storage</div>
+        <div class="topic-pill" onclick="markDone(this,'NoSQL')">NoSQL</div>
+        <div class="topic-pill" onclick="markDone(this,'Query Opt')">Query Opt.</div>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card" onclick="showSection('intro')">
+        <div class="card-icon">📖</div>
+        <div class="card-title">What is a DBMS?</div>
+        <div class="card-body">Understand why databases exist, how they differ from flat files, and the key components of a DBMS.</div>
+      </div>
+      <div class="card" onclick="showSection('er')">
+        <div class="card-icon">🔗</div>
+        <div class="card-title">ER Diagrams</div>
+        <div class="card-body">Model entities and relationships visually. Learn Chen notation with interactive diagrams.</div>
+      </div>
+      <div class="card" onclick="showSection('sql')">
+        <div class="card-icon">💻</div>
+        <div class="card-title">SQL Playground</div>
+        <div class="card-body">Write and run SELECT, JOIN, GROUP BY queries in a live sandbox. Instant feedback.</div>
+      </div>
+      <div class="card" onclick="showSection('normalization')">
+        <div class="card-icon">📐</div>
+        <div class="card-title">Normalization (1NF→BCNF)</div>
+        <div class="card-body">Step through each normal form with before/after table examples. Eliminate redundancy.</div>
+      </div>
+      <div class="card" onclick="showSection('transactions')">
+        <div class="card-icon">🔒</div>
+        <div class="card-title">ACID Transactions</div>
+        <div class="card-body">Atomicity, Consistency, Isolation, Durability — with bank-account analogies and failure scenarios.</div>
+      </div>
+      <div class="card" onclick="showSection('indexes')">
+        <div class="card-icon">⚡</div>
+        <div class="card-title">Indexes & Performance</div>
+        <div class="card-body">See the speed difference between full-table scan vs index lookup. When to index, when not to.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- INTRO SECTION -->
+<div id="section-intro" class="section">
+  <div class="section-header">
+    <div class="section-tag">// Foundations</div>
+    <div class="section-title">What is a DBMS?</div>
+    <div class="section-desc">A Database Management System is software that handles organized storage, retrieval, and management of data — far beyond what a spreadsheet can offer.</div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🗄️</div>
+      <div class="card-title">Data Persistence</div>
+      <div class="card-body">Data survives application restarts, power failures, and crashes. DBMS manages durable storage with write-ahead logging and checkpointing.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">👥</div>
+      <div class="card-title">Concurrent Access</div>
+      <div class="card-body">Thousands of users can read and write simultaneously. The DBMS serializes conflicting operations without them interfering with each other.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🛡️</div>
+      <div class="card-title">Data Integrity</div>
+      <div class="card-body">Constraints enforce rules: NOT NULL, UNIQUE, FOREIGN KEY, CHECK. Impossible to insert invalid data if constraints are defined.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔍</div>
+      <div class="card-title">Declarative Querying</div>
+      <div class="card-body">SQL lets you say <em>what</em> you want, not <em>how</em> to get it. The query optimizer finds the fastest execution plan automatically.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔒</div>
+      <div class="card-title">Security & Access Control</div>
+      <div class="card-body">GRANT and REVOKE permissions per user/role. Row-level security lets different users see different subsets of the same table.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">♻️</div>
+      <div class="card-title">Backup & Recovery</div>
+      <div class="card-body">Point-in-time recovery using WAL logs. Restore data to any exact moment — even seconds before a bad DELETE.</div>
+    </div>
+  </div>
+
+  <div class="rule-box">
+    <div class="rule-icon">👍</div>
+    <div>
+      <div class="rule-title">Rule of Thumb: When to use a DBMS vs a file</div>
+      <div class="rule-text">If more than one person (or service) reads/writes data at the same time, use a DBMS. If you need queries beyond "read entire file," use a DBMS. If losing data costs money or trust, use a DBMS. Files are fine for config, logs shipped to an aggregator, or single-user local apps.</div>
+    </div>
+  </div>
+
+  <div class="section-header" style="margin-top:40px;margin-bottom:20px;">
+    <div class="section-title" style="font-size:1.4rem;">DBMS Architecture</div>
+  </div>
+
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;">
+    <svg viewBox="0 0 700 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#64748b"/>
+        </marker>
+      </defs>
+      <!-- Application Layer -->
+      <rect x="20" y="20" width="660" height="50" rx="8" fill="#1a1a26" stroke="#2a2a40"/>
+      <text x="350" y="42" text-anchor="middle" fill="#94a3b8" font-family="'Syne',sans-serif" font-size="11" font-weight="700">APPLICATION LAYER</text>
+      <text x="350" y="58" text-anchor="middle" fill="#64748b" font-family="'IBM Plex Mono',monospace" font-size="10">Web App · Mobile App · Backend Service · Analytics Tool</text>
+      <!-- Arrow down -->
+      <line x1="350" y1="70" x2="350" y2="90" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+      <!-- SQL Interface -->
+      <rect x="200" y="90" width="300" height="40" rx="8" fill="#0d1117" stroke="#6ee7b7" stroke-width="1.5"/>
+      <text x="350" y="115" text-anchor="middle" fill="#6ee7b7" font-family="'IBM Plex Mono',monospace" font-size="11" font-weight="500">SQL / Query Interface</text>
+      <!-- Arrow down -->
+      <line x1="350" y1="130" x2="350" y2="150" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+      <!-- Query Processor -->
+      <rect x="100" y="150" width="500" height="40" rx="8" fill="#1a1a26" stroke="#818cf8" stroke-width="1.5"/>
+      <text x="350" y="175" text-anchor="middle" fill="#818cf8" font-family="'Syne',sans-serif" font-size="11" font-weight="700">QUERY PROCESSOR  ·  Parser  ·  Optimizer  ·  Executor</text>
+      <!-- Arrow down -->
+      <line x1="350" y1="190" x2="350" y2="210" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+      <!-- Storage Engine Row -->
+      <rect x="60" y="210" width="180" height="50" rx="8" fill="#1a1a26" stroke="#f472b6" stroke-width="1.5"/>
+      <text x="150" y="232" text-anchor="middle" fill="#f472b6" font-family="'Syne',sans-serif" font-size="10" font-weight="700">TRANSACTION MGR</text>
+      <text x="150" y="248" text-anchor="middle" fill="#64748b" font-family="'IBM Plex Mono',monospace" font-size="9">ACID · Locking</text>
+
+      <rect x="260" y="210" width="180" height="50" rx="8" fill="#1a1a26" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="350" y="232" text-anchor="middle" fill="#fbbf24" font-family="'Syne',sans-serif" font-size="10" font-weight="700">BUFFER POOL MGR</text>
+      <text x="350" y="248" text-anchor="middle" fill="#64748b" font-family="'IBM Plex Mono',monospace" font-size="9">Page Cache · Eviction</text>
+
+      <rect x="460" y="210" width="180" height="50" rx="8" fill="#1a1a26" stroke="#6ee7b7" stroke-width="1.5"/>
+      <text x="550" y="232" text-anchor="middle" fill="#6ee7b7" font-family="'Syne',sans-serif" font-size="10" font-weight="700">STORAGE ENGINE</text>
+      <text x="550" y="248" text-anchor="middle" fill="#64748b" font-family="'IBM Plex Mono',monospace" font-size="9">B-Tree · Heap · WAL</text>
+
+      <!-- Arrow down -->
+      <line x1="350" y1="260" x2="350" y2="278" stroke="#64748b" stroke-width="1.5" marker-end="url(#arr)"/>
+      <!-- Disk -->
+      <rect x="200" y="278" width="300" height="34" rx="8" fill="#0d1117" stroke="#2a2a40"/>
+      <text x="350" y="300" text-anchor="middle" fill="#64748b" font-family="'IBM Plex Mono',monospace" font-size="10">💾  Physical Storage  (SSD / HDD / NVMe)</text>
+    </svg>
+  </div>
+
+  <div class="highlight-box" style="margin-top:24px;">
+    <strong>Real World:</strong> PostgreSQL, MySQL, SQLite, Oracle, SQL Server are all relational DBMS (RDBMS). MongoDB, Redis, Cassandra are non-relational. Most production systems use PostgreSQL or MySQL for transactional workloads, and add Redis for caching or Elasticsearch for search.
+  </div>
+</div>
+
+<!-- ER DIAGRAMS SECTION -->
+<div id="section-er" class="section">
+  <div class="section-header">
+    <div class="section-tag">// Foundations</div>
+    <div class="section-title">Entity-Relationship Diagrams</div>
+    <div class="section-desc">ER diagrams model the real world as entities (things) and relationships (how things connect). They're the blueprint before you write any SQL.</div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">📦</div>
+      <div class="card-title">Entity</div>
+      <div class="card-body">A distinct "thing" — Customer, Product, Order. In SQL, each entity becomes a table. Shown as a <strong style="color:var(--accent)">rectangle</strong>.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔸</div>
+      <div class="card-title">Attribute</div>
+      <div class="card-body">A property of an entity — Customer.name, Product.price. Shown as an <strong style="color:var(--accent2)">ellipse</strong>. Underlined if it's the primary key.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">💠</div>
+      <div class="card-title">Relationship</div>
+      <div class="card-body">How entities connect — Customer <em>places</em> Order. Shown as a <strong style="color:var(--accent3)">diamond</strong>. Has cardinality: 1:1, 1:N, M:N.</div>
+    </div>
+  </div>
+
+  <div id="er-canvas">
+    <svg viewBox="0 0 720 380" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr2" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L7,3 z" fill="#64748b"/>
+        </marker>
+      </defs>
+      <!-- Background -->
+      <rect width="720" height="380" fill="#111118"/>
+
+      <!-- CUSTOMER entity -->
+      <rect x="40" y="140" width="130" height="50" rx="6" fill="#1a1a26" stroke="#6ee7b7" stroke-width="2"/>
+      <text x="105" y="169" text-anchor="middle" fill="#6ee7b7" font-family="'Syne',sans-serif" font-size="13" font-weight="700">CUSTOMER</text>
+
+      <!-- Customer attributes -->
+      <ellipse cx="35" cy="70" rx="40" ry="20" fill="#111118" stroke="#6ee7b7" stroke-width="1.5"/>
+      <text x="35" y="75" text-anchor="middle" fill="#6ee7b7" font-family="'IBM Plex Mono',monospace" font-size="10">
+        <tspan text-decoration="underline">cust_id</tspan>
+      </text>
+      <line x1="40" y1="90" x2="60" y2="140" stroke="#2a2a40" stroke-width="1.5"/>
+
+      <ellipse cx="105" cy="60" rx="35" ry="18" fill="#111118" stroke="#64748b" stroke-width="1.5"/>
+      <text x="105" y="65" text-anchor="middle" fill="#94a3b8" font-family="'IBM Plex Mono',monospace" font-size="10">name</text>
+      <line x1="105" y1="78" x2="105" y2="140" stroke="#2a2a40" stroke-width="1.5"/>
+
+      <ellipse cx="180" cy="70" rx="35" ry="18" fill="#111118" stroke="#64748b" stroke-width="1.5"/>
+      <text x="180" y="75" text-anchor="middle" fill="#94a3b8" font-family="'IBM Plex Mono',monospace" font-size="10">email</text>
+      <line x1="170" y1="88" x2="160" y2="140" stroke="#2a2a40" stroke-width="1.5"/>
+
+      <!-- PLACES relationship -->
+      <polygon points="295,155 340,140 385,155 340,170" fill="#1a1a26" stroke="#f472b6" stroke-width="2"/>
+      <text x="340" y="159" text-anchor="middle" fill="#f472b6" font-family="'Syne',sans-serif" font-size="11" font-weight="700">PLACES</text>
+      <line x1="170" y1="165" x2="295" y2="155" stroke="#2a2a40" stroke-width="1.5"/>
+      <!-- cardinality -->
+      <text x="210" y="152" fill="#fbbf24" font-family="'IBM Plex Mono',monospace" font-size="11" font-weight="700">1</text>
+      <text x="280" y="150" fill="#fbbf24" font-family="'IBM Plex Mono',monospace" font-size="11" font-weight="700">N</text>
+
+      <!-- ORDER entity -->
+      <rect x="400" y="140" width="120" height="50" rx="6" fill="#1a1a26" stroke="#818cf8" stroke-width="2"/>
+      <text x="460" y="169" text-anchor="middle" fill="#818cf8" font-family="'Syne',sans-serif" font-size="13" font-weight="700">ORDER</text>
+      <line x1="385" y1="155" x2="400" y2="165" stroke="#2a2a40" stroke-width="1.5"/>
+
+      <!-- Order attributes -->
+      <ellipse cx="415" cy="70" rx="40" ry="20" fill="#111118" stroke="#818cf8" stroke-width="1.5"/>
+      <text x="415" y="75" text-anchor="middle" fill="#818cf8" font-family="'IBM Plex Mono',monospace" font-size="10">
+        <tspan text-decoration="underline">order_id</tspan>
+      </text>
+      <line x1="420" y1="90" x2="430" y2="140" stroke="#2a2a40" stroke-width="1.5"/>
+
+      <ellipse cx="500" cy="60" rx="35" ry="18" fill="#111118" stroke="#64748b" stroke-width="1.5"/>
+      <text x="500" y="65" text-anchor="middle" fill="#94a3b8" font-family="'IBM Plex Mono',monospace" font-size="10">date</text>
+      <line x1="490" y1="78" x2="475" y2="140" stroke="#2a2a40" stroke-width="1.5"/>
+
+      <ellipse cx="575" cy="75" rx="35" ry="18" fill="#111118" stroke="#64748b" stroke-width="1.5"/>
+      <text x="575" y="80" text-anchor="middle" fill="#94a3b8" font-family="'IBM Plex Mono',monospace" font-size="10">total</text>
+      <line x1="555" y1="85" x2="520" y2="140" stroke="#2a2a40" stroke-width="1.5"/>
+
+      <!-- CONTAINS relationship -->
+      <polygon points="460,250 510,235 560,250 510,265" fill="#1a1a26" stroke="#fbbf24" stroke-width="2"/>
+      <text x="510" y="254" text-anchor="middle" fill="#fbbf24" font-family="'Syne',sans-serif" font-size="10" font-weight="700">CONTAINS</text>
+      <line x1="460" y1="190" x2="480" y2="250" stroke="#2a2a40" stroke-width="1.5"/>
+      <!-- cardinality -->
+      <text x="467" y="230" fill="#fbbf24" font-family="'IBM Plex Mono',monospace" font-size="11" font-weight="700">1</text>
+      <text x="490" y="255" fill="#fbbf24" font-family="'IBM Plex Mono',monospace" font-size="11" font-weight="700">N</text>
+
+      <!-- PRODUCT entity -->
+      <rect x="400" y="290" width="120" height="50" rx="6" fill="#1a1a26" stroke="#fbbf24" stroke-width="2"/>
+      <text x="460" y="319" text-anchor="middle" fill="#fbbf24" font-family="'Syne',sans-serif" font-size="13" font-weight="700">PRODUCT</text>
+      <line x1="510" y1="265" x2="460" y2="290" stroke="#2a2a40" stroke-width="1.5"/>
+
+      <!-- Product attributes -->
+      <ellipse cx="570" cy="315" rx="40" ry="20" fill="#111118" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="570" y="320" text-anchor="middle" fill="#fbbf24" font-family="'IBM Plex Mono',monospace" font-size="10">
+        <tspan text-decoration="underline">prod_id</tspan>
+      </text>
+      <line x1="530" y1="315" x2="520" y2="315" stroke="#2a2a40" stroke-width="1.5"/>
+
+      <ellipse cx="440" cy="365" rx="35" ry="15" fill="#111118" stroke="#64748b" stroke-width="1.5"/>
+      <text x="440" y="370" text-anchor="middle" fill="#94a3b8" font-family="'IBM Plex Mono',monospace" font-size="10">name</text>
+      <line x1="445" y1="350" x2="448" y2="340" stroke="#2a2a40" stroke-width="1.5"/>
+
+      <ellipse cx="310" cy="315" rx="35" ry="18" fill="#111118" stroke="#64748b" stroke-width="1.5"/>
+      <text x="310" y="320" text-anchor="middle" fill="#94a3b8" font-family="'IBM Plex Mono',monospace" font-size="10">price</text>
+      <line x1="345" y1="315" x2="400" y2="315" stroke="#2a2a40" stroke-width="1.5"/>
+
+      <!-- Legend -->
+      <rect x="30" y="290" width="240" height="80" rx="8" fill="#1a1a26" stroke="#2a2a40"/>
+      <text x="45" y="312" fill="#64748b" font-family="'IBM Plex Mono',monospace" font-size="10">Legend</text>
+      <rect x="45" y="320" width="30" height="16" rx="3" fill="#111118" stroke="#6ee7b7" stroke-width="1.5"/>
+      <text x="82" y="332" fill="#94a3b8" font-family="'IBM Plex Mono',monospace" font-size="10">Entity</text>
+      <polygon points="130,325 148,320 166,325 148,330" fill="#111118" stroke="#f472b6" stroke-width="1.5"/>
+      <text x="172" y="330" fill="#94a3b8" font-family="'IBM Plex Mono',monospace" font-size="10">Relationship</text>
+      <ellipse cx="62" cy="354" rx="18" ry="9" fill="#111118" stroke="#64748b" stroke-width="1.5"/>
+      <text x="86" y="358" fill="#94a3b8" font-family="'IBM Plex Mono',monospace" font-size="10">Attribute</text>
+      <text x="150" y="358" fill="#fbbf24" font-family="'IBM Plex Mono',monospace" font-size="11" font-weight="700">1  N</text>
+      <text x="172" y="358" fill="#94a3b8" font-family="'IBM Plex Mono',monospace" font-size="10">Cardinality</text>
+    </svg>
+  </div>
+
+  <div class="rule-box" style="margin-top:24px;">
+    <div class="rule-icon">📏</div>
+    <div>
+      <div class="rule-title">Cardinality Rules</div>
+      <div class="rule-text"><strong style="color:var(--accent)">1:1</strong> — One person has one passport. Use a foreign key on either side.<br>
+      <strong style="color:var(--accent2)">1:N</strong> — One customer places many orders. Foreign key goes on the "many" side (orders.customer_id).<br>
+      <strong style="color:var(--accent3)">M:N</strong> — Students enroll in many courses, courses have many students. Always creates a <em>junction/bridge table</em> (enrollment).
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RELATIONAL MODEL -->
+<div id="section-relational" class="section">
+  <div class="section-header">
+    <div class="section-tag">// Foundations</div>
+    <div class="section-title">The Relational Model</div>
+    <div class="section-desc">Invented by Edgar Codd in 1970. Data is organized as relations (tables), queried by declarative operations. The math is called <em>relational algebra</em>.</div>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-header">
+      <div class="table-title">customers</div>
+      <div><span class="badge badge-green">PK = cust_id</span></div>
+    </div>
+    <table>
+      <thead><tr><th>cust_id <span class="badge badge-yellow">PK</span></th><th>name</th><th>email</th><th>city</th></tr></thead>
+      <tbody>
+        <tr><td class="pk">C001</td><td>Priya Sharma</td><td>priya@example.com</td><td>Bengaluru</td></tr>
+        <tr><td class="pk">C002</td><td>Arjun Patel</td><td>arjun@example.com</td><td>Mumbai</td></tr>
+        <tr><td class="pk">C003</td><td>Riya Singh</td><td>riya@example.com</td><td>Delhi</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-header">
+      <div class="table-title">orders</div>
+      <div><span class="badge badge-green">PK = order_id</span> &nbsp; <span class="badge badge-pink">FK → customers</span></div>
+    </div>
+    <table>
+      <thead><tr><th>order_id <span class="badge badge-yellow">PK</span></th><th>cust_id <span class="badge badge-pink">FK</span></th><th>product</th><th>amount</th><th>status</th></tr></thead>
+      <tbody>
+        <tr><td class="pk">O1001</td><td class="fk">C001</td><td>Laptop</td><td>₹75,000</td><td><span class="badge badge-green">delivered</span></td></tr>
+        <tr><td class="pk">O1002</td><td class="fk">C001</td><td>Mouse</td><td>₹1,200</td><td><span class="badge badge-green">delivered</span></td></tr>
+        <tr><td class="pk">O1003</td><td class="fk">C002</td><td>Monitor</td><td>₹22,000</td><td><span class="badge badge-blue">shipped</span></td></tr>
+        <tr><td class="pk">O1004</td><td class="fk">C003</td><td>Keyboard</td><td>₹3,500</td><td><span class="badge badge-yellow">pending</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card-grid" style="margin-top:28px;">
+    <div class="card">
+      <div class="card-icon">🔑</div>
+      <div class="card-title">Primary Key (PK)</div>
+      <div class="card-body">Uniquely identifies each row. Can be a single column (<span data-tip="Natural key from business domain">natural</span>) or auto-incremented integer (<span data-tip="Surrogate: system-generated ID, no business meaning">surrogate</span>). Never NULL.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔗</div>
+      <div class="card-title">Foreign Key (FK)</div>
+      <div class="card-body">A column referencing another table's PK. Enforces <strong>referential integrity</strong>: you cannot insert an order for a cust_id that doesn't exist in customers.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🎯</div>
+      <div class="card-title">Candidate Key</div>
+      <div class="card-body">Any column(s) that could serve as a PK — unique and not null. Example: both employee_id and SSN are candidate keys. You pick one as PK.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📋</div>
+      <div class="card-title">Composite Key</div>
+      <div class="card-body">PK made of multiple columns. In the enrollment(student_id, course_id) junction table, neither alone is unique but together they are.</div>
+    </div>
+  </div>
+
+  <div class="rule-box">
+    <div class="rule-icon">⚠️</div>
+    <div>
+      <div class="rule-title">Referential Integrity Rule</div>
+      <div class="rule-text">If table B has a FK pointing to table A, every FK value in B must exist in A (or be NULL). If you try to delete a customer with existing orders, the DB will reject it unless you use <code style="color:var(--accent);background:rgba(110,231,183,.08);padding:1px 5px;border-radius:3px;">ON DELETE CASCADE</code> or handle it explicitly. This is one of the most common bugs when starting out!</div>
+    </div>
+  </div>
+</div>
+
+<!-- SQL SECTION -->
+<div id="section-sql" class="section">
+  <div class="section-header">
+    <div class="section-tag">// Interactive</div>
+    <div class="section-title">SQL Playground</div>
+    <div class="section-desc">Try SQL queries on a sample e-commerce database. Select a preset or write your own.</div>
+  </div>
+
+  <div id="sql-playground">
+    <div class="sql-toolbar" style="border-top:none;border-bottom:1px solid var(--border);">
+      <button class="btn btn-outline" style="font-size:.75rem;" onclick="loadPreset('select')">SELECT basics</button>
+      <button class="btn btn-outline" style="font-size:.75rem;" onclick="loadPreset('where')">WHERE + AND</button>
+      <button class="btn btn-outline" style="font-size:.75rem;" onclick="loadPreset('join')">INNER JOIN</button>
+      <button class="btn btn-outline" style="font-size:.75rem;" onclick="loadPreset('aggregate')">GROUP BY</button>
+      <button class="btn btn-outline" style="font-size:.75rem;" onclick="loadPreset('subquery')">Subquery</button>
+    </div>
+    <div class="sql-editor-area">
+      <div class="sql-pane">
+        <div class="sql-label">Your SQL Query</div>
+        <textarea id="sql-input" spellcheck="false">SELECT * FROM customers;</textarea>
+      </div>
+      <div class="sql-pane">
+        <div class="sql-label">Result</div>
+        <div id="sql-result">→ Press Run to execute</div>
+      </div>
+    </div>
+    <div class="sql-toolbar">
+      <button class="btn btn-primary" onclick="runSQL()">▶ Run Query</button>
+      <button class="btn btn-outline" onclick="clearSQL()">Clear</button>
+      <span style="font-family:var(--font-mono);font-size:.72rem;color:var(--muted);margin-left:auto;">Tables: customers, orders, products</span>
+    </div>
+  </div>
+
+  <div style="margin-top:32px;">
+    <div class="section-title" style="font-size:1.3rem;margin-bottom:20px;">SQL Command Reference</div>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-title">SELECT / FROM / WHERE</div>
+        <div class="code-block">
+          <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-lang">SQL</span></div>
+          <div class="code-body"><span class="kw">SELECT</span> name, email<br><span class="kw">FROM</span> customers<br><span class="kw">WHERE</span> city = <span class="str">'Bengaluru'</span><br>  <span class="kw">AND</span> created_at &gt; <span class="str">'2024-01-01'</span>;</div>
+        </div>
+        <div class="card-body">Filter rows with WHERE. Use AND/OR for multiple conditions. Avoid <code>SELECT *</code> in production — always name columns.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">GROUP BY / HAVING / ORDER BY</div>
+        <div class="code-block">
+          <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-lang">SQL</span></div>
+          <div class="code-body"><span class="kw">SELECT</span> city, <span class="fn">COUNT</span>(*) orders<br><span class="kw">FROM</span> orders o<br><span class="kw">JOIN</span> customers c <span class="kw">ON</span> o.cust_id=c.id<br><span class="kw">GROUP BY</span> city<br><span class="kw">HAVING COUNT</span>(*) &gt; <span class="num">10</span><br><span class="kw">ORDER BY</span> orders <span class="kw">DESC</span>;</div>
+        </div>
+        <div class="card-body">GROUP BY aggregates rows. HAVING filters groups (like WHERE but after aggregation). ORDER BY sorts results.</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Window Functions</div>
+        <div class="code-block">
+          <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-lang">SQL</span></div>
+          <div class="code-body"><span class="kw">SELECT</span> name, salary,<br>  <span class="fn">RANK</span>() <span class="kw">OVER</span> (<br>    <span class="kw">PARTITION BY</span> dept<br>    <span class="kw">ORDER BY</span> salary <span class="kw">DESC</span><br>  ) <span class="kw">AS</span> dept_rank<br><span class="kw">FROM</span> employees;</div>
+        </div>
+        <div class="card-body">Window functions run across rows related to the current row. RANK, ROW_NUMBER, LAG, LEAD, SUM OVER are the most used.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NORMALIZATION -->
+<div id="section-normalization" class="section">
+  <div class="section-header">
+    <div class="section-tag">// Core Concepts</div>
+    <div class="section-title">Normalization</div>
+    <div class="section-desc">The process of organizing tables to reduce data redundancy and prevent update anomalies. Click each Normal Form to see the transformation.</div>
+  </div>
+
+  <div class="stepper">
+    <div class="step-btn active" onclick="showNF(0)">Unnormalized</div>
+    <div class="step-btn" onclick="showNF(1)">1NF</div>
+    <div class="step-btn" onclick="showNF(2)">2NF</div>
+    <div class="step-btn" onclick="showNF(3)">3NF</div>
+    <div class="step-btn" onclick="showNF(4)">BCNF</div>
+  </div>
+
+  <div class="norm-content active" id="nf-0">
+    <div class="real-world">🏪 Example: Order management system</div>
+    <div class="table-wrap">
+      <div class="table-header"><div class="table-title">orders_unnormalized</div><span class="badge badge-pink">Problems!</span></div>
+      <table>
+        <thead><tr><th>order_id</th><th>customer_name</th><th>customer_email</th><th>products</th><th>city</th><th>country</th></tr></thead>
+        <tbody>
+          <tr><td class="pk">1001</td><td>Priya Sharma</td><td>priya@ex.com</td><td style="color:var(--accent3)">Laptop, Mouse, Cable</td><td>Bengaluru</td><td>India</td></tr>
+          <tr><td class="pk">1002</td><td>Priya Sharma</td><td>priya@ex.com</td><td>Monitor</td><td>Bengaluru</td><td>India</td></tr>
+          <tr><td class="pk">1003</td><td>Arjun Patel</td><td>arjun@ex.com</td><td style="color:var(--accent3)">Keyboard, Mouse</td><td>Mumbai</td><td>India</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="highlight-box"><strong>Problems:</strong> Multi-valued "products" cell (violates atomicity). Customer info duplicated across rows. If Priya changes email, must update in 2 places — <em>update anomaly!</em></div>
+  </div>
+
+  <div class="norm-content" id="nf-1">
+    <div class="real-world">1NF Rule: Each cell must hold a single (atomic) value</div>
+    <div class="table-wrap">
+      <div class="table-header"><div class="table-title">orders_1nf</div><span class="badge badge-blue">Atomic values ✓</span></div>
+      <table>
+        <thead><tr><th>order_id</th><th>product</th><th>customer_name</th><th>customer_email</th><th>city</th><th>country</th></tr></thead>
+        <tbody>
+          <tr><td class="pk">1001</td><td>Laptop</td><td>Priya Sharma</td><td>priya@ex.com</td><td>Bengaluru</td><td>India</td></tr>
+          <tr><td class="pk">1001</td><td>Mouse</td><td>Priya Sharma</td><td>priya@ex.com</td><td>Bengaluru</td><td>India</td></tr>
+          <tr><td class="pk">1001</td><td>Cable</td><td>Priya Sharma</td><td>priya@ex.com</td><td>Bengaluru</td><td>India</td></tr>
+          <tr><td class="pk">1002</td><td>Monitor</td><td>Priya Sharma</td><td>priya@ex.com</td><td>Bengaluru</td><td>India</td></tr>
+          <tr><td class="pk">1003</td><td>Keyboard</td><td>Arjun Patel</td><td>arjun@ex.com</td><td>Mumbai</td><td>India</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="highlight-box"><strong>Fixed:</strong> No more multi-values. But customer data still repeats on every row — massive redundancy. <em>Partial dependency</em>: customer_name depends only on order_id, not on the full composite key (order_id, product).</div>
+  </div>
+
+  <div class="norm-content" id="nf-2">
+    <div class="real-world">2NF Rule: No partial dependencies — non-key attributes depend on the WHOLE PK</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div class="table-wrap">
+        <div class="table-header"><div class="table-title">orders</div></div>
+        <table>
+          <thead><tr><th>order_id <span class="badge badge-yellow">PK</span></th><th>cust_id <span class="badge badge-pink">FK</span></th></tr></thead>
+          <tbody>
+            <tr><td class="pk">1001</td><td class="fk">C01</td></tr>
+            <tr><td class="pk">1002</td><td class="fk">C01</td></tr>
+            <tr><td class="pk">1003</td><td class="fk">C02</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><div class="table-title">customers</div></div>
+        <table>
+          <thead><tr><th>cust_id <span class="badge badge-yellow">PK</span></th><th>name</th><th>email</th><th>city</th><th>country</th></tr></thead>
+          <tbody>
+            <tr><td class="pk">C01</td><td>Priya</td><td>priya@ex.com</td><td>Bengaluru</td><td>India</td></tr>
+            <tr><td class="pk">C02</td><td>Arjun</td><td>arjun@ex.com</td><td>Mumbai</td><td>India</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="highlight-box"><strong>Fixed:</strong> Customer info is in one place. Update email once in customers table — done. But wait: <em>city → country</em> — country depends on city, not directly on cust_id. That's a transitive dependency!</div>
+  </div>
+
+  <div class="norm-content" id="nf-3">
+    <div class="real-world">3NF Rule: No transitive dependencies — non-key attributes must depend directly on PK</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;">
+      <div class="table-wrap">
+        <div class="table-header"><div class="table-title">customers</div></div>
+        <table>
+          <thead><tr><th>cust_id</th><th>name</th><th>email</th><th>city_id <span class="badge badge-pink">FK</span></th></tr></thead>
+          <tbody>
+            <tr><td class="pk">C01</td><td>Priya</td><td>priya@ex.com</td><td class="fk">CTY1</td></tr>
+            <tr><td class="pk">C02</td><td>Arjun</td><td>arjun@ex.com</td><td class="fk">CTY2</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><div class="table-title">cities</div></div>
+        <table>
+          <thead><tr><th>city_id</th><th>city</th><th>country</th></tr></thead>
+          <tbody>
+            <tr><td class="pk">CTY1</td><td>Bengaluru</td><td>India</td></tr>
+            <tr><td class="pk">CTY2</td><td>Mumbai</td><td>India</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <div class="table-header"><div class="table-title">orders</div></div>
+        <table>
+          <thead><tr><th>order_id</th><th>cust_id</th><th>product</th></tr></thead>
+          <tbody>
+            <tr><td class="pk">1001</td><td class="fk">C01</td><td>Laptop</td></tr>
+            <tr><td class="pk">1002</td><td class="fk">C01</td><td>Monitor</td></tr>
+            <tr><td class="pk">1003</td><td class="fk">C02</td><td>Keyboard</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="highlight-box"><strong>Fixed:</strong> Country is now in the cities table — change "India" once, it updates everywhere. This is well-normalized for most real-world systems.</div>
+  </div>
+
+  <div class="norm-content" id="nf-4">
+    <div class="real-world">BCNF (Boyce-Codd): For every functional dependency X → Y, X must be a superkey</div>
+    <div class="highlight-box"><strong>BCNF vs 3NF:</strong> BCNF is stricter. Most violations occur with <em>overlapping composite candidate keys</em>. Example: A professor teaches one subject per course section, and each course section has one teacher. professor→subject and (course, professor)→room. Since professor is not a key alone, this violates BCNF. Decompose until every determinant is a superkey.</div>
+    <div class="rule-box">
+      <div class="rule-icon">⚡</div>
+      <div>
+        <div class="rule-title">Practical Rule of Thumb</div>
+        <div class="rule-text">For most production databases, aim for <strong style="color:var(--accent)">3NF</strong>. BCNF is theoretically cleaner but can hurt join performance. Sometimes <em>denormalize</em> intentionally for read-heavy analytics tables — this is called <strong>OLAP schema design</strong> (Star Schema, Snowflake Schema).</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JOINS -->
+<div id="section-joins" class="section">
+  <div class="section-header">
+    <div class="section-tag">// Core Concepts</div>
+    <div class="section-title">SQL Joins</div>
+    <div class="section-desc">Joins combine rows from two or more tables. Click a join type to see its Venn diagram, query, and result.</div>
+  </div>
+
+  <div class="joins-grid">
+    <div class="join-card active" onclick="showJoin('inner',this)">
+      <div class="join-name">INNER JOIN</div>
+      <div class="join-venn">
+        <svg class="venn-svg" viewBox="0 0 100 60">
+          <circle cx="35" cy="30" r="25" fill="rgba(129,140,248,.15)" stroke="#818cf8" stroke-width="1.5" fill-opacity=".3"/>
+          <circle cx="65" cy="30" r="25" fill="rgba(129,140,248,.15)" stroke="#818cf8" stroke-width="1.5" fill-opacity=".3"/>
+          <path d="M50,8 A25,25 0 0,1 50,52 A25,25 0 0,1 50,8" fill="#818cf8" fill-opacity=".5"/>
+          <text x="50" y="34" text-anchor="middle" fill="white" font-size="8" font-family="monospace">∩</text>
+        </svg>
+      </div>
+      <div class="join-desc">Only rows that match in BOTH tables.</div>
+    </div>
+    <div class="join-card" onclick="showJoin('left',this)">
+      <div class="join-name">LEFT JOIN</div>
+      <div class="join-venn">
+        <svg class="venn-svg" viewBox="0 0 100 60">
+          <circle cx="35" cy="30" r="25" fill="#6ee7b7" fill-opacity=".35" stroke="#6ee7b7" stroke-width="1.5"/>
+          <circle cx="65" cy="30" r="25" fill="rgba(110,231,183,.1)" stroke="#64748b" stroke-width="1.5"/>
+          <text x="32" y="34" text-anchor="middle" fill="white" font-size="8" font-family="monospace">ALL</text>
+        </svg>
+      </div>
+      <div class="join-desc">All rows from left table + matching rows from right. NULLs for non-matches.</div>
+    </div>
+    <div class="join-card" onclick="showJoin('right',this)">
+      <div class="join-name">RIGHT JOIN</div>
+      <div class="join-venn">
+        <svg class="venn-svg" viewBox="0 0 100 60">
+          <circle cx="35" cy="30" r="25" fill="rgba(244,114,182,.1)" stroke="#64748b" stroke-width="1.5"/>
+          <circle cx="65" cy="30" r="25" fill="#f472b6" fill-opacity=".35" stroke="#f472b6" stroke-width="1.5"/>
+          <text x="68" y="34" text-anchor="middle" fill="white" font-size="8" font-family="monospace">ALL</text>
+        </svg>
+      </div>
+      <div class="join-desc">All rows from right table + matching from left. Mirror of LEFT JOIN.</div>
+    </div>
+    <div class="join-card" onclick="showJoin('full',this)">
+      <div class="join-name">FULL OUTER JOIN</div>
+      <div class="join-venn">
+        <svg class="venn-svg" viewBox="0 0 100 60">
+          <circle cx="35" cy="30" r="25" fill="#fbbf24" fill-opacity=".35" stroke="#fbbf24" stroke-width="1.5"/>
+          <circle cx="65" cy="30" r="25" fill="#fbbf24" fill-opacity=".35" stroke="#fbbf24" stroke-width="1.5"/>
+          <text x="50" y="34" text-anchor="middle" fill="white" font-size="8" font-family="monospace">ALL</text>
+        </svg>
+      </div>
+      <div class="join-desc">All rows from BOTH tables. NULLs where no match exists on either side.</div>
+    </div>
+  </div>
+
+  <div id="join-demo-inner" class="join-result active">
+    <div class="join-result-header">INNER JOIN — customers + orders</div>
+    <div class="code-block" style="margin:0;border-radius:0;border:none;border-bottom:1px solid var(--border);">
+      <div class="code-body"><span class="kw">SELECT</span> c.name, o.order_id, o.product<br><span class="kw">FROM</span> customers c<br><span class="kw">INNER JOIN</span> orders o <span class="kw">ON</span> c.cust_id = o.cust_id;</div>
+    </div>
+    <table>
+      <thead><tr><th>name</th><th>order_id</th><th>product</th></tr></thead>
+      <tbody>
+        <tr><td>Priya Sharma</td><td class="pk">O1001</td><td>Laptop</td></tr>
+        <tr><td>Priya Sharma</td><td class="pk">O1002</td><td>Mouse</td></tr>
+        <tr><td>Arjun Patel</td><td class="pk">O1003</td><td>Monitor</td></tr>
+      </tbody>
+    </table>
+    <div style="padding:12px 16px;font-family:var(--font-mono);font-size:.75rem;color:var(--muted);">Riya Singh has no orders → excluded from result.</div>
+  </div>
+
+  <div id="join-demo-left" class="join-result">
+    <div class="join-result-header">LEFT JOIN — all customers, even without orders</div>
+    <div class="code-block" style="margin:0;border-radius:0;border:none;border-bottom:1px solid var(--border);">
+      <div class="code-body"><span class="kw">SELECT</span> c.name, o.order_id, o.product<br><span class="kw">FROM</span> customers c<br><span class="kw">LEFT JOIN</span> orders o <span class="kw">ON</span> c.cust_id = o.cust_id;</div>
+    </div>
+    <table>
+      <thead><tr><th>name</th><th>order_id</th><th>product</th></tr></thead>
+      <tbody>
+        <tr><td>Priya Sharma</td><td class="pk">O1001</td><td>Laptop</td></tr>
+        <tr><td>Priya Sharma</td><td class="pk">O1002</td><td>Mouse</td></tr>
+        <tr><td>Arjun Patel</td><td class="pk">O1003</td><td>Monitor</td></tr>
+        <tr><td>Riya Singh</td><td style="color:var(--accent3)">NULL</td><td style="color:var(--accent3)">NULL</td></tr>
+      </tbody>
+    </table>
+    <div style="padding:12px 16px;font-family:var(--font-mono);font-size:.75rem;color:var(--muted);">Riya Singh is included with NULLs — great for "find customers who NEVER ordered."</div>
+  </div>
+
+  <div id="join-demo-right" class="join-result">
+    <div class="join-result-header">RIGHT JOIN — all orders, even if customer deleted</div>
+    <table>
+      <thead><tr><th>name</th><th>order_id</th><th>product</th></tr></thead>
+      <tbody>
+        <tr><td>Priya Sharma</td><td class="pk">O1001</td><td>Laptop</td></tr>
+        <tr><td>Priya Sharma</td><td class="pk">O1002</td><td>Mouse</td></tr>
+        <tr><td>Arjun Patel</td><td class="pk">O1003</td><td>Monitor</td></tr>
+        <tr><td style="color:var(--accent3)">NULL</td><td class="pk">O1004</td><td>Keyboard (orphan)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div id="join-demo-full" class="join-result">
+    <div class="join-result-header">FULL OUTER JOIN — everything from both sides</div>
+    <table>
+      <thead><tr><th>name</th><th>order_id</th><th>product</th></tr></thead>
+      <tbody>
+        <tr><td>Priya Sharma</td><td class="pk">O1001</td><td>Laptop</td></tr>
+        <tr><td>Priya Sharma</td><td class="pk">O1002</td><td>Mouse</td></tr>
+        <tr><td>Arjun Patel</td><td class="pk">O1003</td><td>Monitor</td></tr>
+        <tr><td>Riya Singh</td><td style="color:var(--accent3)">NULL</td><td style="color:var(--accent3)">NULL</td></tr>
+        <tr><td style="color:var(--accent3)">NULL</td><td class="pk">O1004</td><td>Keyboard (orphan)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="rule-box" style="margin-top:24px;">
+    <div class="rule-icon">💡</div>
+    <div>
+      <div class="rule-title">Join Performance Rule of Thumb</div>
+      <div class="rule-text">Always JOIN on indexed columns. If you JOIN on a non-indexed column, the database does a nested-loop scan: O(n×m) comparisons. With indexes it's O(n log m). For tables > 100K rows this is the difference between 20ms and 20 seconds.</div>
+    </div>
+  </div>
+</div>
+
+<!-- INDEXES -->
+<div id="section-indexes" class="section">
+  <div class="section-header">
+    <div class="section-tag">// Performance</div>
+    <div class="section-title">Indexes</div>
+    <div class="section-desc">An index is a separate data structure (usually a B-tree) that lets the DB locate rows without scanning every page. The difference can be 1000× faster.</div>
+  </div>
+
+  <div class="index-viz">
+    <div class="index-title">Full Scan vs Index Scan — Search for user_id = 47</div>
+    <div class="index-search-row">
+      <input type="number" class="search-input" id="search-val" value="47" min="1" max="64" placeholder="Search for ID...">
+      <div class="toggle-index" onclick="toggleIndex()">
+        <div class="toggle-switch" id="idx-toggle"><div class="toggle-knob"></div></div>
+        <span class="toggle-label" id="idx-label">Index: OFF</span>
+      </div>
+      <button class="btn btn-primary" onclick="runSearch()">▶ Search</button>
+    </div>
+    <div class="scan-viz" id="scan-viz"></div>
+    <div class="index-stats">
+      <div class="stat-item"><div class="stat-val" id="stat-scanned">—</div><div class="stat-label">Pages Scanned</div></div>
+      <div class="stat-item"><div class="stat-val" id="stat-time">—</div><div class="stat-label">Est. Time</div></div>
+      <div class="stat-item"><div class="stat-val" id="stat-complexity">—</div><div class="stat-label">Complexity</div></div>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🌳</div>
+      <div class="card-title">B-Tree Index (default)</div>
+      <div class="card-body">Balanced tree structure. Supports equality (<code>=</code>), range (<code>&lt;</code>, <code>BETWEEN</code>), and ORDER BY. Works for most queries. PostgreSQL, MySQL both default to B-tree.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">#️⃣</div>
+      <div class="card-title">Hash Index</div>
+      <div class="card-body">O(1) lookup for exact equality only. Cannot be used for ranges. Great for lookup tables with <code>WHERE id = ?</code>. Automatically used in hash joins.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔢</div>
+      <div class="card-title">Composite Index</div>
+      <div class="card-body">Index on multiple columns: <code>CREATE INDEX ON orders(cust_id, date)</code>. Follows <strong>leftmost prefix rule</strong> — works for (cust_id), (cust_id, date), but NOT for (date) alone.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📦</div>
+      <div class="card-title">Covering Index</div>
+      <div class="card-body">Index includes all columns needed by a query — DB doesn't need to read the main table at all. Fastest possible read. Called "index-only scan" in PostgreSQL.</div>
+    </div>
+  </div>
+
+  <div class="rule-box">
+    <div class="rule-icon">⚠️</div>
+    <div>
+      <div class="rule-title">When NOT to index</div>
+      <div class="rule-text">Every index slows down INSERT/UPDATE/DELETE (must update the index too). Don't index: tiny tables (&lt;1000 rows), columns with very low cardinality (boolean, 3-value status), columns rarely queried. Rule: index columns that appear in WHERE, JOIN ON, or ORDER BY on large, frequently queried tables.</div>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-lang">SQL</span></div>
+    <div class="code-body"><span class="cm">-- Create a B-tree index on email (for login queries)</span>
+<span class="kw">CREATE INDEX</span> idx_users_email <span class="kw">ON</span> users(email);
+
+<span class="cm">-- Composite: queries filtering by user AND date</span>
+<span class="kw">CREATE INDEX</span> idx_orders_user_date <span class="kw">ON</span> orders(user_id, created_at);
+
+<span class="cm">-- Covering: avoid table fetch entirely</span>
+<span class="kw">CREATE INDEX</span> idx_products_cat_price
+  <span class="kw">ON</span> products(category) <span class="kw">INCLUDE</span> (name, price);
+
+<span class="cm">-- EXPLAIN ANALYZE shows which index is used</span>
+<span class="kw">EXPLAIN ANALYZE</span>
+  <span class="kw">SELECT</span> * <span class="kw">FROM</span> orders <span class="kw">WHERE</span> user_id = <span class="num">42</span>;</div>
+  </div>
+</div>
+
+<!-- TRANSACTIONS & ACID -->
+<div id="section-transactions" class="section">
+  <div class="section-header">
+    <div class="section-tag">// Data Integrity</div>
+    <div class="section-title">Transactions & ACID</div>
+    <div class="section-desc">A transaction is a sequence of operations treated as one unit. ACID properties guarantee reliability even when things go wrong.</div>
+  </div>
+
+  <div class="acid-grid">
+    <div class="acid-card" onclick="expandAcid(this)">
+      <div class="acid-toggle">+</div>
+      <div class="acid-letter">A</div>
+      <div class="acid-name">Atomicity</div>
+      <div class="acid-def">All operations in a transaction succeed together, or all are rolled back. No partial updates.</div>
+      <div class="acid-example">💳 Bank transfer: debit ₹1000 from A AND credit ₹1000 to B. If credit fails → debit is also undone. Database never shows money "in transit."</div>
+    </div>
+    <div class="acid-card" onclick="expandAcid(this)">
+      <div class="acid-toggle">+</div>
+      <div class="acid-letter">C</div>
+      <div class="acid-name">Consistency</div>
+      <div class="acid-def">A transaction brings the database from one valid state to another. All constraints, rules, and triggers must hold.</div>
+      <div class="acid-example">🏦 A transfer can't make account balance go negative if there's a CHECK (balance >= 0) constraint. The DB rejects the transaction, keeping data consistent.</div>
+    </div>
+    <div class="acid-card" onclick="expandAcid(this)">
+      <div class="acid-toggle">+</div>
+      <div class="acid-letter">I</div>
+      <div class="acid-name">Isolation</div>
+      <div class="acid-def">Concurrent transactions appear to execute serially. Intermediate states are not visible to others.</div>
+      <div class="acid-example">👥 Two people booking the last airline seat simultaneously. With proper isolation only one succeeds — neither sees the other's in-progress write. Levels: READ COMMITTED, REPEATABLE READ, SERIALIZABLE.</div>
+    </div>
+    <div class="acid-card" onclick="expandAcid(this)">
+      <div class="acid-toggle">+</div>
+      <div class="acid-letter">D</div>
+      <div class="acid-name">Durability</div>
+      <div class="acid-def">Once a transaction is committed, it persists — even through power failures, crashes, or system restarts.</div>
+      <div class="acid-example">💾 DBMS writes to a Write-Ahead Log (WAL) on disk before acknowledging the commit. On restart, the WAL is replayed to recover any committed but unflushed data.</div>
+    </div>
+  </div>
+
+  <div style="margin-top:36px;">
+    <div class="section-title" style="font-size:1.3rem;margin-bottom:16px;">Isolation Levels</div>
+    <div class="table-wrap">
+      <table class="isolation-table">
+        <thead>
+          <tr>
+            <th style="text-align:left;">Isolation Level</th>
+            <th>Dirty Read</th>
+            <th>Non-Repeatable Read</th>
+            <th>Phantom Read</th>
+            <th>Performance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="iso-name">READ UNCOMMITTED</td><td class="iso-yes">✗ Possible</td><td class="iso-yes">✗ Possible</td><td class="iso-yes">✗ Possible</td><td><span class="badge badge-green">Fastest</span></td></tr>
+          <tr><td class="iso-name">READ COMMITTED</td><td class="iso-no">✓ Prevented</td><td class="iso-yes">✗ Possible</td><td class="iso-yes">✗ Possible</td><td><span class="badge badge-blue">Fast</span></td></tr>
+          <tr><td class="iso-name">REPEATABLE READ</td><td class="iso-no">✓ Prevented</td><td class="iso-no">✓ Prevented</td><td class="iso-yes">✗ Possible</td><td><span class="badge badge-yellow">Medium</span></td></tr>
+          <tr><td class="iso-name">SERIALIZABLE</td><td class="iso-no">✓ Prevented</td><td class="iso-no">✓ Prevented</td><td class="iso-no">✓ Prevented</td><td><span class="badge badge-pink">Slowest</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="rule-box">
+      <div class="rule-icon">🎯</div>
+      <div>
+        <div class="rule-title">Default Isolation Level</div>
+        <div class="rule-text">PostgreSQL defaults to <strong style="color:var(--accent)">READ COMMITTED</strong>. MySQL InnoDB defaults to <strong style="color:var(--accent2)">REPEATABLE READ</strong>. Most applications work fine with READ COMMITTED. Use SERIALIZABLE only for financial calculations where you can't afford any anomaly.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONCURRENCY -->
+<div id="section-concurrency" class="section">
+  <div class="section-header">
+    <div class="section-tag">// Advanced</div>
+    <div class="section-title">Concurrency Control</div>
+    <div class="section-desc">When multiple transactions run simultaneously, their operations can interleave. Concurrency control prevents anomalies.</div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🔑</div>
+      <div class="card-title">Pessimistic Locking (2PL)</div>
+      <div class="card-body">Lock data before reading/writing. Two-Phase Locking (2PL): acquire all locks before releasing any. Prevents conflicts but can cause deadlocks.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🕊️</div>
+      <div class="card-title">Optimistic Concurrency (MVCC)</div>
+      <div class="card-body">PostgreSQL/MySQL use MVCC — each transaction sees a snapshot. No read locks. Writers create new versions. Validate before commit. High read throughput.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">💀</div>
+      <div class="card-title">Deadlock</div>
+      <div class="card-body">T1 holds lock A, waits for B. T2 holds lock B, waits for A. Neither can proceed. DBMS detects cycles and kills one transaction. The app must retry.</div>
+    </div>
+  </div>
+
+  <div style="margin-top:28px;">
+    <div class="section-title" style="font-size:1.2rem;margin-bottom:16px;">Deadlock Example</div>
+    <div class="txn-grid">
+      <div class="txn-box">
+        <div class="txn-header"><div class="txn-dot" style="background:#6ee7b7"></div>Transaction T1</div>
+        <div class="txn-log">
+          <div class="log-read">BEGIN;</div>
+          <div class="log-write">UPDATE accounts SET bal=bal-500 WHERE id=1;  -- 🔒 LOCK A1</div>
+          <div class="log-wait">-- waiting for lock on A2...</div>
+          <div class="log-wait">WAITING......</div>
+          <div class="log-wait">WAITING......</div>
+          <div class="log-rollback">ERROR: deadlock detected → ROLLBACK</div>
+        </div>
+      </div>
+      <div class="txn-box">
+        <div class="txn-header"><div class="txn-dot" style="background:#f472b6"></div>Transaction T2</div>
+        <div class="txn-log">
+          <div class="log-read">BEGIN;</div>
+          <div class="log-write">UPDATE accounts SET bal=bal+500 WHERE id=2;  -- 🔒 LOCK A2</div>
+          <div class="log-write">UPDATE accounts SET bal=bal-500 WHERE id=1;  -- wants LOCK A1</div>
+          <div class="log-wait">WAITING... (T1 has A1)</div>
+          <div class="log-commit">-- DB detects cycle, kills T1</div>
+          <div class="log-commit">COMMIT;  ✓</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="rule-box">
+      <div class="rule-icon">🛡️</div>
+      <div>
+        <div class="rule-title">Deadlock Prevention Tips</div>
+        <div class="rule-text">
+          1. Always acquire locks in the <strong style="color:var(--accent)">same order</strong> across all transactions (always lock account with lower ID first).<br>
+          2. Keep transactions <strong style="color:var(--accent2)">short</strong> — fewer locks, shorter hold time.<br>
+          3. Use <strong style="color:var(--accent3)">SELECT FOR UPDATE</strong> explicitly when you know you'll write.<br>
+          4. Design your app to <strong style="color:var(--accent4)">retry</strong> on deadlock errors (serialization failures).
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STORAGE & B-TREES -->
+<div id="section-storage" class="section">
+  <div class="section-header">
+    <div class="section-tag">// Advanced</div>
+    <div class="section-title">Storage & B-Tree Structures</div>
+    <div class="section-desc">Understanding how data is physically stored helps you write faster queries and design better schemas.</div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">📄</div>
+      <div class="card-title">Pages (Disk Blocks)</div>
+      <div class="card-body">Data is stored in fixed-size pages (default: 8KB in PostgreSQL, 16KB in MySQL). The DB reads entire pages even if you want 1 row. Minimize pages scanned = faster queries.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🧱</div>
+      <div class="card-title">Heap File</div>
+      <div class="card-body">Default table storage: rows stored in the order they were inserted. No guaranteed order. Also called "unordered file." Sequential scan reads all pages.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌳</div>
+      <div class="card-title">B+ Tree (Index)</div>
+      <div class="card-body">Balanced tree where all data lives in leaf nodes. Internal nodes are keys only. Leaves are linked for range scans. Height ≈ log_k(N) for branching factor k (~100-500).</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📋</div>
+      <div class="card-title">Write-Ahead Log (WAL)</div>
+      <div class="card-body">Before any page is modified, the change is appended to a sequential log file. On crash recovery, the WAL is replayed. Durability achieved with sequential I/O — much faster than random writes.</div>
+    </div>
+  </div>
+
+  <div class="btree-container">
+    <div style="font-family:var(--font-display);font-weight:700;font-size:.95rem;margin-bottom:16px;">B+ Tree — Index on user_id</div>
+    <svg class="btree-svg" viewBox="0 0 660 300" style="max-width:660px;">
+      <!-- Root -->
+      <rect x="250" y="20" width="160" height="36" rx="6" fill="#1a1a26" stroke="#818cf8" stroke-width="2"/>
+      <text x="330" y="43" text-anchor="middle" fill="#818cf8" font-family="'IBM Plex Mono',monospace" font-size="12" font-weight="500">30 | 60</text>
+      <text x="260" y="15" fill="#64748b" font-family="'IBM Plex Mono',monospace" font-size="9">Root</text>
+
+      <!-- Level 2 -->
+      <rect x="60" y="110" width="140" height="36" rx="6" fill="#1a1a26" stroke="#6ee7b7" stroke-width="1.5"/>
+      <text x="130" y="133" text-anchor="middle" fill="#6ee7b7" font-family="'IBM Plex Mono',monospace" font-size="12">10 | 20</text>
+
+      <rect x="250" y="110" width="140" height="36" rx="6" fill="#1a1a26" stroke="#6ee7b7" stroke-width="1.5"/>
+      <text x="320" y="133" text-anchor="middle" fill="#6ee7b7" font-family="'IBM Plex Mono',monospace" font-size="12">40 | 50</text>
+
+      <rect x="440" y="110" width="140" height="36" rx="6" fill="#1a1a26" stroke="#6ee7b7" stroke-width="1.5"/>
+      <text x="510" y="133" text-anchor="middle" fill="#6ee7b7" font-family="'IBM Plex Mono',monospace" font-size="12">70 | 80</text>
+
+      <!-- Edges root → L2 -->
+      <line x1="290" y1="56" x2="170" y2="110" stroke="#2a2a40" stroke-width="1.5"/>
+      <line x1="330" y1="56" x2="320" y2="110" stroke="#2a2a40" stroke-width="1.5"/>
+      <line x1="370" y1="56" x2="510" y2="110" stroke="#2a2a40" stroke-width="1.5"/>
+
+      <!-- Leaf nodes -->
+      <rect x="20" y="210" width="80" height="60" rx="6" fill="#0d1117" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="60" y="228" text-anchor="middle" fill="#fbbf24" font-family="'IBM Plex Mono',monospace" font-size="10">id:5</text>
+      <text x="60" y="244" text-anchor="middle" fill="#fbbf24" font-family="'IBM Plex Mono',monospace" font-size="10">id:8</text>
+      <text x="60" y="260" text-anchor="middle" fill="#64748b" font-family="'IBM Plex Mono',monospace" font-size="9">→ page 3</text>
+
+      <rect x="110" y="210" width="80" height="60" rx="6" fill="#0d1117" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="150" y="228" text-anchor="middle" fill="#fbbf24" font-family="'IBM Plex Mono',monospace" font-size="10">id:10</text>
+      <text x="150" y="244" text-anchor="middle" fill="#fbbf24" font-family="'IBM Plex Mono',monospace" font-size="10">id:15</text>
+      <text x="150" y="260" text-anchor="middle" fill="#64748b" font-family="'IBM Plex Mono',monospace" font-size="9">→ page 7</text>
+
+      <rect x="200" y="210" width="80" height="60" rx="6" fill="#0d1117" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="240" y="228" text-anchor="middle" fill="#fbbf24" font-family="'IBM Plex Mono',monospace" font-size="10">id:20</text>
+      <text x="240" y="244" text-anchor="middle" fill="#fbbf24" font-family="'IBM Plex Mono',monospace" font-size="10">id:25</text>
+      <text x="240" y="260" text-anchor="middle" fill="#64748b" font-family="'IBM Plex Mono',monospace" font-size="9">→ page 12</text>
+
+      <rect x="290" y="210" width="80" height="60" rx="6" fill="#0d1117" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="330" y="228" text-anchor="middle" fill="#fbbf24" font-family="'IBM Plex Mono',monospace" font-size="10">id:30</text>
+      <text x="330" y="244" text-anchor="middle" fill="#fbbf24" font-family="'IBM Plex Mono',monospace" font-size="10">id:35</text>
+      <text x="330" y="260" text-anchor="middle" fill="#64748b" font-family="'IBM Plex Mono',monospace" font-size="9">→ page 18</text>
+
+      <rect x="380" y="210" width="80" height="60" rx="6" fill="#0d1117" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="420" y="228" text-anchor="middle" fill="#fbbf24" font-family="'IBM Plex Mono',monospace" font-size="10">id:40</text>
+      <text x="420" y="244" text-anchor="middle" fill="#fbbf24" font-family="'IBM Plex Mono',monospace" font-size="10">id:55</text>
+      <text x="420" y="260" text-anchor="middle" fill="#64748b" font-family="'IBM Plex Mono',monospace" font-size="9">→ page 22</text>
+
+      <rect x="470" y="210" width="80" height="60" rx="6" fill="#0d1117" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="510" y="228" text-anchor="middle" fill="#fbbf24" font-family="'IBM Plex Mono',monospace" font-size="10">id:60</text>
+      <text x="510" y="244" text-anchor="middle" fill="#fbbf24" font-family="'IBM Plex Mono',monospace" font-size="10">id:65</text>
+      <text x="510" y="260" text-anchor="middle" fill="#64748b" font-family="'IBM Plex Mono',monospace" font-size="9">→ page 27</text>
+
+      <rect x="560" y="210" width="80" height="60" rx="6" fill="#0d1117" stroke="#fbbf24" stroke-width="1.5"/>
+      <text x="600" y="228" text-anchor="middle" fill="#fbbf24" font-family="'IBM Plex Mono',monospace" font-size="10">id:70</text>
+      <text x="600" y="244" text-anchor="middle" fill="#fbbf24" font-family="'IBM Plex Mono',monospace" font-size="10">id:90</text>
+      <text x="600" y="260" text-anchor="middle" fill="#64748b" font-family="'IBM Plex Mono',monospace" font-size="9">→ page 31</text>
+
+      <!-- L2 → Leaves -->
+      <line x1="90" y1="146" x2="60" y2="210" stroke="#2a2a40" stroke-width="1"/>
+      <line x1="130" y1="146" x2="150" y2="210" stroke="#2a2a40" stroke-width="1"/>
+      <line x1="170" y1="146" x2="240" y2="210" stroke="#2a2a40" stroke-width="1"/>
+      <line x1="280" y1="146" x2="330" y2="210" stroke="#2a2a40" stroke-width="1"/>
+      <line x1="320" y1="146" x2="420" y2="210" stroke="#2a2a40" stroke-width="1"/>
+      <line x1="470" y1="146" x2="510" y2="210" stroke="#2a2a40" stroke-width="1"/>
+      <line x1="580" y1="146" x2="600" y2="210" stroke="#2a2a40" stroke-width="1"/>
+
+      <!-- Leaf chain arrows -->
+      <line x1="100" y1="240" x2="110" y2="240" stroke="#64748b" stroke-width="1" stroke-dasharray="3,2"/>
+      <line x1="190" y1="240" x2="200" y2="240" stroke="#64748b" stroke-width="1" stroke-dasharray="3,2"/>
+      <line x1="280" y1="240" x2="290" y2="240" stroke="#64748b" stroke-width="1" stroke-dasharray="3,2"/>
+      <line x1="370" y1="240" x2="380" y2="240" stroke="#64748b" stroke-width="1" stroke-dasharray="3,2"/>
+      <line x1="460" y1="240" x2="470" y2="240" stroke="#64748b" stroke-width="1" stroke-dasharray="3,2"/>
+      <line x1="550" y1="240" x2="560" y2="240" stroke="#64748b" stroke-width="1" stroke-dasharray="3,2"/>
+      <text x="340" y="292" text-anchor="middle" fill="#64748b" font-family="'IBM Plex Mono',monospace" font-size="9">↔ Leaf nodes linked for range scans</text>
+      <text x="340" y="200" text-anchor="middle" fill="#64748b" font-family="'IBM Plex Mono',monospace" font-size="9">Leaf Level (data pointers)</text>
+    </svg>
+  </div>
+
+  <div class="highlight-box">
+    <strong>Real World:</strong> A B+ tree with branching factor 500 and height 3 can index <strong>500³ = 125 million rows</strong> in just 3 disk reads. PostgreSQL 8KB pages with 4-byte integer keys can fit ~2000 keys per internal node — even billion-row tables have trees of height 4-5.
+  </div>
+</div>
+
+<!-- NoSQL -->
+<div id="section-nosql" class="section">
+  <div class="section-header">
+    <div class="section-tag">// Advanced</div>
+    <div class="section-title">NoSQL & NewSQL</div>
+    <div class="section-desc">Not every problem fits the relational model. NoSQL databases trade some guarantees for horizontal scale or flexible schemas.</div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">📄</div>
+      <div class="card-title">Document Store</div>
+      <div class="card-body"><strong>MongoDB, CouchDB, Firestore.</strong> Store JSON/BSON documents. Schema-flexible. Great for content management, user profiles, catalogs. Embed related data for fast reads.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🗝️</div>
+      <div class="card-title">Key-Value Store</div>
+      <div class="card-body"><strong>Redis, DynamoDB, Riak.</strong> Simplest model: key → value. Sub-millisecond reads. Perfect for session caches, feature flags, leaderboards, rate limiting.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <div class="card-title">Wide-Column Store</div>
+      <div class="card-body"><strong>Cassandra, HBase, Bigtable.</strong> Rows with dynamic columns. Optimized for write-heavy workloads at massive scale. Used by Netflix, Instagram for time-series and event data.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🕸️</div>
+      <div class="card-title">Graph Database</div>
+      <div class="card-body"><strong>Neo4j, ArangoDB, Amazon Neptune.</strong> Nodes and edges. Superb for social networks, fraud detection, recommendation engines where relationships are first-class.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <div class="card-title">NewSQL</div>
+      <div class="card-body"><strong>CockroachDB, TiDB, PlanetScale.</strong> Full SQL + ACID guarantees + horizontal sharding. Best of both worlds for global apps that need scale without giving up transactions.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📐</div>
+      <div class="card-title">CAP Theorem</div>
+      <div class="card-body">A distributed system can guarantee only 2 of: <strong style="color:var(--accent)">Consistency</strong>, <strong style="color:var(--accent2)">Availability</strong>, <strong style="color:var(--accent3)">Partition Tolerance</strong>. Since partitions always happen, you choose CP (strong) or AP (always-on).</div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <div class="table-header"><div class="table-title">Choose Your Database</div></div>
+    <table>
+      <thead><tr><th>Use Case</th><th>Best Choice</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>E-commerce (orders, inventory)</td><td><span class="badge badge-green">PostgreSQL</span></td><td>ACID, complex queries, JOINs</td></tr>
+        <tr><td>User session / caching</td><td><span class="badge badge-blue">Redis</span></td><td>Sub-ms latency, TTL, atomic ops</td></tr>
+        <tr><td>Mobile app user profiles</td><td><span class="badge badge-yellow">MongoDB / Firestore</span></td><td>Flexible schema, offline sync</td></tr>
+        <tr><td>IoT sensor timeseries</td><td><span class="badge badge-pink">InfluxDB / TimescaleDB</span></td><td>Optimized for time-ordered inserts</td></tr>
+        <tr><td>Social network (friends)</td><td><span class="badge badge-blue">Neo4j</span></td><td>Graph traversal in O(depth) not O(n)</td></tr>
+        <tr><td>Global payments app</td><td><span class="badge badge-green">CockroachDB</span></td><td>ACID + multi-region distribution</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- QUERY OPTIMIZATION -->
+<div id="section-query" class="section">
+  <div class="section-header">
+    <div class="section-tag">// Advanced</div>
+    <div class="section-title">Query Optimization</div>
+    <div class="section-desc">The query optimizer rewrites your SQL into a physical execution plan. Understanding it helps you write queries that are orders of magnitude faster.</div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">📊</div>
+      <div class="card-title">Statistics & Cost Model</div>
+      <div class="card-body">The optimizer uses table statistics (row counts, column histograms, null fractions) to estimate the cost of each plan. Run <code>ANALYZE</code> after bulk inserts to refresh stats.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔀</div>
+      <div class="card-title">Join Algorithms</div>
+      <div class="card-body"><strong>Nested Loop:</strong> O(n×m) — good for small tables.<br><strong>Hash Join:</strong> O(n+m) — best for large unsorted tables.<br><strong>Merge Join:</strong> O(n log n) — best when both sides are sorted/indexed.</div>
+    </div>
+    <div class="card">
+      <div class="card-icon">📋</div>
+      <div class="card-title">EXPLAIN ANALYZE</div>
+      <div class="card-body">Always run EXPLAIN ANALYZE before optimizing. Look for: Seq Scan on large tables (needs index), high "actual rows" vs "estimated rows" (stale stats), expensive Sort nodes (need an index).</div>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-lang">EXPLAIN OUTPUT</span></div>
+    <div class="code-body"><span class="cm">-- Slow query plan (Seq Scan = no index!)</span>
+Seq Scan <span class="kw">on</span> orders  (cost=0.00..8432.00 rows=1 width=48) (actual time=42.3..42.3)
+  Filter: (user_id = 42)
+  Rows Removed by Filter: 250000
+Planning Time: 0.1 ms
+Execution Time: <span class="num">42.4 ms</span>  <span class="cm">← 😱</span>
+
+<span class="cm">-- After CREATE INDEX idx ON orders(user_id):</span>
+Index Scan using idx <span class="kw">on</span> orders  (cost=0.43..8.45 rows=1 width=48)
+  Index Cond: (user_id = 42)
+Planning Time: 0.2 ms
+Execution Time: <span class="num">0.08 ms</span>  <span class="cm">← 500× faster!</span></div>
+  </div>
+
+  <div class="rule-box">
+    <div class="rule-icon">🚀</div>
+    <div>
+      <div class="rule-title">Top 5 Query Optimization Rules</div>
+      <div class="rule-text">
+        1. <strong style="color:var(--accent)">Filter early</strong> — put the most selective WHERE conditions first.<br>
+        2. <strong style="color:var(--accent2)">Index join columns</strong> — any column in ON clause should be indexed.<br>
+        3. <strong style="color:var(--accent3)">Avoid SELECT *</strong> — only fetch columns you need (reduces data transfer, enables covering indexes).<br>
+        4. <strong style="color:var(--accent4)">Avoid N+1 queries</strong> — don't query inside a loop. Use JOINs or IN (ids) instead.<br>
+        5. <strong style="color:var(--accent)">Use LIMIT</strong> on large result sets and paginate with keyset pagination (WHERE id > last_id) not OFFSET.
+      </div>
+    </div>
+  </div>
+
+  <div class="highlight-box">
+    <strong>Real World at Scale:</strong> At Uber, Airbnb, and Shopify, DB query optimization is a dedicated engineering discipline. A single bad query pattern discovered at 1M requests/day can bring down an entire microservice. Always test queries with production-scale data volumes.
+  </div>
+</div>
+
+</main>
+
+<script>
+// ── NAVIGATION ──
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  event.currentTarget && event.currentTarget.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ── PROGRESS TRACKER ──
+function markDone(el, topic) {
+  el.classList.toggle('done');
+  updateProgress();
+}
+function updateProgress() {
+  const pills = document.querySelectorAll('.topic-pill');
+  const done = document.querySelectorAll('.topic-pill.done').length;
+  const pct = Math.round((done / pills.length) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '% complete';
+}
+
+// ── NORMALIZATION STEPPER ──
+function showNF(idx) {
+  document.querySelectorAll('.step-btn').forEach((b,i) => b.classList.toggle('active', i===idx));
+  document.querySelectorAll('.norm-content').forEach((c,i) => c.classList.toggle('active', i===idx));
+}
+
+// ── ACID EXPAND ──
+function expandAcid(card) {
+  card.classList.toggle('expanded');
+}
+
+// ── JOINS ──
+function showJoin(type, card) {
+  document.querySelectorAll('.join-card').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.join-result').forEach(r => r.classList.remove('active'));
+  card.classList.add('active');
+  document.getElementById('join-demo-' + type).classList.add('active');
+}
+
+// ── INDEX VISUALIZER ──
+let indexOn = false;
+function toggleIndex() {
+  indexOn = !indexOn;
+  const toggle = document.getElementById('idx-toggle');
+  const label = document.getElementById('idx-label');
+  toggle.classList.toggle('on', indexOn);
+  label.textContent = 'Index: ' + (indexOn ? 'ON' : 'OFF');
+}
+
+function runSearch() {
+  const target = parseInt(document.getElementById('search-val').value) || 47;
+  const viz = document.getElementById('scan-viz');
+  viz.innerHTML = '';
+  const cells = [];
+  for (let i = 1; i <= 64; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'scan-cell';
+    cell.textContent = i;
+    cell.id = 'cell-' + i;
+    viz.appendChild(cell);
+    cells.push(cell);
+  }
+
+  if (!indexOn) {
+    // Sequential scan
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i >= cells.length) { clearInterval(interval); return; }
+      cells[i].classList.add('scanning');
+      setTimeout(() => {
+        if (cells[i].textContent == target) {
+          cells[i].classList.remove('scanning');
+          cells[i].classList.add('found');
+          clearInterval(interval);
+          document.getElementById('stat-scanned').textContent = (i+1) + ' pages';
+          document.getElementById('stat-time').textContent = (i+1) * 0.3 + 'ms';
+          document.getElementById('stat-complexity').textContent = 'O(n)';
+        } else {
+          cells[i].classList.remove('scanning');
+        }
+        i++;
+      }, 60);
+    }, 70);
+  } else {
+    // Binary-like index scan — simulate B-tree traversal
+    const steps = [];
+    let lo = 0, hi = cells.length - 1;
+    while (lo <= hi) {
+      const mid = Math.floor((lo + hi) / 2);
+      steps.push(mid);
+      const val = mid + 1;
+      if (val === target) { steps.push(mid); break; }
+      else if (val < target) lo = mid + 1;
+      else hi = mid - 1;
+    }
+    steps.forEach((idx, si) => {
+      setTimeout(() => {
+        cells.forEach(c => c.classList.remove('scanning'));
+        cells[idx].classList.add('scanning');
+        if (si === steps.length - 1) {
+          cells[idx].classList.remove('scanning');
+          cells[idx].classList.add('found');
+          // Mark others as skipped
+          cells.forEach((c, ci) => { if (!c.classList.contains('found')) c.classList.add('skipped'); });
+          document.getElementById('stat-scanned').textContent = steps.length + ' pages';
+          document.getElementById('stat-time').textContent = (steps.length * 0.3).toFixed(1) + 'ms';
+          document.getElementById('stat-complexity').textContent = 'O(log n)';
+        }
+      }, si * 400);
+    });
+  }
+}
+
+// Init scan viz on load
+window.addEventListener('load', () => { runSearch(); });
+
+// ── SQL PLAYGROUND ──
+const DB = {
+  customers: [
+    {cust_id:'C001', name:'Priya Sharma', email:'priya@example.com', city:'Bengaluru'},
+    {cust_id:'C002', name:'Arjun Patel', email:'arjun@example.com', city:'Mumbai'},
+    {cust_id:'C003', name:'Riya Singh', email:'riya@example.com', city:'Delhi'},
+    {cust_id:'C004', name:'Karan Mehta', email:'karan@example.com', city:'Bengaluru'},
+  ],
+  orders: [
+    {order_id:'O1001', cust_id:'C001', product:'Laptop', amount:75000, status:'delivered'},
+    {order_id:'O1002', cust_id:'C001', product:'Mouse', amount:1200, status:'delivered'},
+    {order_id:'O1003', cust_id:'C002', product:'Monitor', amount:22000, status:'shipped'},
+    {order_id:'O1004', cust_id:'C003', product:'Keyboard', amount:3500, status:'pending'},
+    {order_id:'O1005', cust_id:'C004', product:'Laptop', amount:89000, status:'delivered'},
+  ],
+  products: [
+    {prod_id:'P01', name:'Laptop', price:75000, category:'Electronics'},
+    {prod_id:'P02', name:'Mouse', price:1200, category:'Accessories'},
+    {prod_id:'P03', name:'Monitor', price:22000, category:'Electronics'},
+    {prod_id:'P04', name:'Keyboard', price:3500, category:'Accessories'},
+  ]
+};
+
+const presets = {
+  select: 'SELECT cust_id, name, city\nFROM customers;',
+  where: "SELECT * FROM customers\nWHERE city = 'Bengaluru';",
+  join: "SELECT c.name, o.order_id, o.product, o.amount\nFROM customers c\nINNER JOIN orders o ON c.cust_id = o.cust_id\nWHERE o.status = 'delivered';",
+  aggregate: "SELECT city, COUNT(*) AS total_customers\nFROM customers\nGROUP BY city\nORDER BY total_customers DESC;",
+  subquery: "SELECT name, email FROM customers\nWHERE cust_id IN (\n  SELECT cust_id FROM orders\n  WHERE amount > 10000\n);",
+};
+
+function loadPreset(key) {
+  document.getElementById('sql-input').value = presets[key];
+}
+
+function runSQL() {
+  const query = document.getElementById('sql-input').value.trim();
+  const resultEl = document.getElementById('sql-result');
+  try {
+    const result = executeSQL(query);
+    if (result && result.length > 0) {
+      const cols = Object.keys(result[0]);
+      let out = cols.join(' | ') + '\n' + '-'.repeat(cols.join(' | ').length) + '\n';
+      result.forEach(row => { out += cols.map(c => String(row[c] ?? 'NULL')).join(' | ') + '\n'; });
+      out += `\n(${result.length} row${result.length !== 1 ? 's' : ''})`;
+      resultEl.className = 'result-success';
+      resultEl.textContent = out;
+    } else {
+      resultEl.className = 'result-success';
+      resultEl.textContent = '(0 rows)';
+    }
+  } catch(e) {
+    resultEl.className = 'result-error';
+    resultEl.textContent = 'Error: ' + e.message;
+  }
+}
+
+function executeSQL(query) {
+  query = query.replace(/;$/, '').trim();
+  const q = query.toLowerCase();
+
+  // Basic SELECT * FROM table
+  const basicMatch = query.match(/SELECT\s+([\w\s,\.\*]+)\s+FROM\s+(\w+)(?:\s+(?:WHERE|ORDER|LIMIT|GROUP|HAVING|INNER|LEFT|RIGHT|JOIN)[\s\S]*)?/i);
+  if (!basicMatch) throw new Error('Only SELECT queries supported');
+
+  const selectPart = basicMatch[1].trim();
+  const fromTable = basicMatch[2].toLowerCase();
+
+  // Detect JOIN
+  const joinMatch = query.match(/FROM\s+(\w+)\s+(\w+)?\s*(?:INNER\s+JOIN|LEFT\s+JOIN|JOIN)\s+(\w+)\s+(\w+)?\s+ON\s+([\w\.]+)\s*=\s*([\w\.]+)/i);
+
+  let data;
+  if (joinMatch) {
+    const t1 = joinMatch[1].toLowerCase();
+    const a1 = joinMatch[2] || t1;
+    const t2 = joinMatch[3].toLowerCase();
+    const a2 = joinMatch[4] || t2;
+    if (!DB[t1] || !DB[t2]) throw new Error('Table not found');
+    data = [];
+    DB[t1].forEach(r1 => {
+      DB[t2].forEach(r2 => {
+        const merged = {};
+        Object.keys(r1).forEach(k => merged[a1 + '.' + k] = r1[k]);
+        Object.keys(r2).forEach(k => merged[a2 + '.' + k] = r2[k]);
+        Object.keys(r1).forEach(k => merged[k] = r1[k]);
+        Object.keys(r2).forEach(k => { if (!merged[k]) merged[k] = r2[k]; });
+        // Check ON condition
+        const col1 = joinMatch[5].replace(/^\w+\./, '');
+        const col2 = joinMatch[6].replace(/^\w+\./, '');
+        if (r1[col1] === r2[col2]) data.push(merged);
+      });
+    });
+  } else {
+    if (!DB[fromTable]) throw new Error('Table "' + fromTable + '" not found. Available: customers, orders, products');
+    data = [...DB[fromTable]];
+  }
+
+  // WHERE
+  const whereMatch = query.match(/WHERE\s+([\s\S]+?)(?:\s+GROUP BY|\s+ORDER BY|\s+LIMIT|$)/i);
+  if (whereMatch) {
+    const cond = whereMatch[1].trim();
+    data = data.filter(row => {
+      // simple equality: col = 'val' or col = num
+      const strEq = cond.match(/(\w+)\s*=\s*'([^']+)'/i);
+      const numEq = cond.match(/(\w+)\s*=\s*(\d+)/i);
+      const numGt = cond.match(/(\w+)\s*>\s*(\d+)/i);
+      const inMatch = cond.match(/(\w+)\s+IN\s+\(([^)]+)\)/i);
+      if (strEq) return String(row[strEq[1]]) === strEq[2];
+      if (numEq) return row[numEq[1]] == numEq[2];
+      if (numGt) return Number(row[numGt[1]]) > Number(numGt[2]);
+      if (inMatch) {
+        const vals = inMatch[2].split(',').map(v => v.trim().replace(/['"]/g,''));
+        return vals.includes(String(row[inMatch[1]]));
+      }
+      return true;
+    });
+  }
+
+  // GROUP BY
+  const groupMatch = query.match(/GROUP\s+BY\s+(\w+)/i);
+  if (groupMatch) {
+    const groupCol = groupMatch[1];
+    const groups = {};
+    data.forEach(row => {
+      const key = row[groupCol];
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(row);
+    });
+    data = Object.entries(groups).map(([k, rows]) => {
+      const out = {};
+      out[groupCol] = k;
+      const countMatch = selectPart.match(/COUNT\(\*\)\s+AS\s+(\w+)/i) || selectPart.match(/COUNT\(\*\)/i);
+      if (countMatch) out[countMatch[1] || 'count'] = rows.length;
+      const sumMatch = selectPart.match(/SUM\((\w+)\)\s+AS\s+(\w+)/i);
+      if (sumMatch) out[sumMatch[2]] = rows.reduce((a,r) => a + Number(r[sumMatch[1]]), 0);
+      return out;
+    });
+  }
+
+  // ORDER BY
+  const orderMatch = query.match(/ORDER\s+BY\s+(\w+)(?:\s+(ASC|DESC))?/i);
+  if (orderMatch) {
+    const col = orderMatch[1];
+    const dir = (orderMatch[2] || 'ASC').toUpperCase();
+    data.sort((a, b) => {
+      if (a[col] < b[col]) return dir === 'ASC' ? -1 : 1;
+      if (a[col] > b[col]) return dir === 'ASC' ? 1 : -1;
+      return 0;
+    });
+  }
+
+  // LIMIT
+  const limitMatch = query.match(/LIMIT\s+(\d+)/i);
+  if (limitMatch) data = data.slice(0, parseInt(limitMatch[1]));
+
+  // SELECT columns
+  if (selectPart === '*') return data;
+  const cols = selectPart.split(',').map(c => c.trim());
+  return data.map(row => {
+    const out = {};
+    cols.forEach(c => {
+      const alias = c.match(/\s+AS\s+(\w+)/i);
+      const key = alias ? alias[1] : c.replace(/\w+\./, '');
+      const src = c.replace(/\s+AS\s+\w+/i, '').trim();
+      const srcKey = src.replace(/^\w+\./, '');
+      out[key] = row[srcKey] !== undefined ? row[srcKey] : row[src] !== undefined ? row[src] : (row[key] !== undefined ? row[key] : 'NULL');
+    });
+    return out;
+  });
+}
+
+function clearSQL() {
+  document.getElementById('sql-input').value = '';
+  document.getElementById('sql-result').textContent = '→ Press Run to execute';
+  document.getElementById('sql-result').className = '';
+}
+</script>
+</body>
+</html>
